@@ -1,0 +1,6 @@
+765,Jet,Kochi,Kolkata
+123,Indigo,Mumbai,Goa
+920,FlyHigh,Pune,Delhi
+369,Jet,Chennai,Hyderabad
+567,Jet,Mumbai,Banglore
+876,Indigo,Jammu,Shimla

@@ -2,6 +2,7 @@ package com.mmcoe.service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.mmcoe.dao.IplDao;
 import com.mmcoe.pojo.Player;
@@ -23,44 +24,36 @@ public class IplServiceImpl implements IplService {
 
 	@Override
 	public Team findTeamById(int teamId) throws TeamNotFoundException {
-		Team team = dao.findTeamById(teamId);
-		if (team == null) {
-			throw new TeamNotFoundException("Team not found with id: " + teamId);
-		}
-		return team;
+		
+		return dao.findTeamById(teamId).orElseThrow(()-> new TeamNotFoundException("Team not found with id: "+teamId));
+		
 	}
 
 	@Override
 	public void bidPlayer(int teamId, Player player, double bidAmount)
 			throws TeamNotFoundException, BidFailedException, AlreadySoldException {
 		
-		for (Team team : dao.findAllTeams()) {
-			for (Player p : team.getPlayers()) {
-
-				if (p.getJerseyNo() == player.getJerseyNo()) {
-					throw new AlreadySoldException(player.getName() + " is already sold to " + team.getName());
-				}
-			}
+		findTeamById(teamId);
+		boolean alreadySold = dao.findAllTeams().stream()
+				.anyMatch(team->team.getPlayers().stream()
+						.anyMatch(p->p.getJerseyNo()==player.getJerseyNo()));
+		if(alreadySold)
+		{
+			throw new AlreadySoldException(player.getName()+" is already sold");
+		}
+		if(bidAmount<player.getAmount())
+		{
+			throw new BidFailedException("Bid Amount is less than player amount");
 		}
 
-		if (bidAmount < player.getAmount()) {
-			throw new BidFailedException("Bid amount is less than player amount");
-		}
 		dao.bidPlayer(teamId, player, bidAmount);
-
 	}
 
 	@Override
 	public Player findPlayer(int teamId, int jerseyNo) throws TeamNotFoundException, PlayerNotFoundException {
 		findTeamById(teamId);
 
-		Player player = dao.findPlayer(teamId, jerseyNo);
-
-		if (player == null) {
-			throw new PlayerNotFoundException("Player not found with jersey no: " + jerseyNo);
-		}
-
-		return player;
+		return dao.findPlayer(teamId, jerseyNo).orElseThrow(()->new PlayerNotFoundException("Player not found with jersey no: "+jerseyNo));
 	}
 
 	@Override

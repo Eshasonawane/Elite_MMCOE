@@ -1,0 +1,4 @@
+7,"Ms Dhoni",5000,"Wicket Keeper"
+54,"Rohit Sharma",8000,"Baller"
+15,"Virat Kohli",10000,"BatsMan"
+24,"Surya Kumar Yadav",12000,"BatsMan"
